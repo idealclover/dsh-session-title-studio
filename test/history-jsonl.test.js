@@ -8,7 +8,7 @@ let runtime
 let unavailable
 try {
   const [cordis, session, llm, jsonl, title, history] = await Promise.all([
-    import('@deepseek-ai/cordis'), import('@deepseek-ai/dsh-session'),
+    import('@deepseek-ai/cordis'), import('./host-session.js'),
     import('@deepseek-ai/dsh-llm'), import('@deepseek-ai/dsh-session-persistence-jsonl'),
     import('@deepseek-ai/dsh-session-title'), import('../lib/history.js'),
   ])
@@ -37,7 +37,7 @@ test('real JSONL cold preview is read-only and rebuild durably appends under own
   skip: !runtime && `Host dependencies unavailable: ${unavailable}`,
   timeout: 20000,
 }, async (t) => {
-  const { Context, Session, SessionStore, createUserMessage, jsonl,
+  const { Context, createSession, SessionStore, createUserMessage, jsonl,
     foldSessionTitle, createHistoryAdapter } = runtime
   const tempParent = resolve(tmpdir())
   const prefix = 'dsh-title-history-jsonl-'
@@ -66,9 +66,7 @@ test('real JSONL cold preview is read-only and rebuild durably appends under own
   assert.deepEqual(ctx.sessions.list(), [])
 
   const id = 'cold-jsonl-history'
-  const session = Session.create(id, undefined, {
-    version: runtime.SESSION_FORMAT_VERSION, id, createdAt: Date.now(), cwd: temp, isSeeded: false,
-  })
+  const session = createSession(id, { cwd: temp })
   const originalEvents = [
     session.append('user/message', createUserMessage({
       content: [{ type: 'text', text: '请为历史会话重建标题。\nKeep this user content unchanged.' }],

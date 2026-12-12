@@ -30,7 +30,7 @@
 
 ## 安装
 
-已收录于 [Awesome DSH Plugin 社区目录](https://awesome-dsh-plugin.com/p/idealclover/dsh-session-title-studio/)，公开插件索引已包含 `0.8.1`。在使用该社区索引的插件市场中刷新后搜索 `dsh-session-title-studio` 即可；若尚未显示，可按下方方式直接安装。社区收录不代表官方认证。
+已收录于 [Awesome DSH Plugin 社区目录](https://awesome-dsh-plugin.com/p/idealclover/dsh-session-title-studio/)。在使用该社区索引的插件市场中刷新后搜索 `dsh-session-title-studio` 即可。使用 DSH `0.2.3-alpha.3` 及以上版本时，请安装工坊 `0.8.2` 或更新版本；若市场尚未同步，可使用下方 Git 来源。社区收录不代表官方认证。
 
 DSH 自定义插件索引地址：
 
@@ -41,7 +41,7 @@ https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json
 1. 打开 DSH Web/Desktop 的 **插件 → 添加插件 → 安装第三方插件**，填入 npm 包名：
 
    ```text
-   @idealclover/dsh-session-title-studio@0.8.1
+   @idealclover/dsh-session-title-studio@0.8.2
    ```
 
    也可以使用 Git 来源 `git+https://github.com/idealclover/dsh-session-title-studio.git`。

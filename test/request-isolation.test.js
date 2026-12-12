@@ -36,7 +36,7 @@ let runtime
 let unavailable
 try {
   const [cordis, sessions, llm, extensions, logs] = await Promise.all([
-    import('@deepseek-ai/cordis'), import('@deepseek-ai/dsh-session'),
+    import('@deepseek-ai/cordis'), import('./host-session.js'),
     import('@deepseek-ai/dsh-llm'), import('@deepseek-ai/dsh-deepseek-llm-api-extensions'),
     import('@deepseek-ai/dsh-session-log-deepseek'),
   ])
@@ -58,7 +58,7 @@ test('real DeepSeek extension omits multi-MiB history only for title calls and r
   const owner = await ctx.plugin({ name: 'title-isolation-fixture', apply: mountTitleRequestIsolation })
   // Register after the consumer to verify optional injection on late service arrival.
   const service = await ctx.plugin(logs, { enabled: true, maxBytes: 8 * 1024 * 1024 })
-  const session = ctx.sessions.create('same-session')
+  const session = runtime.createLiveSession(ctx, 'same-session')
   session.append('user/message', createUserMessage({
     content: [{ type: 'text', text: 'x'.repeat(6 * 1024 * 1024) }],
     source: { kind: 'user' },
@@ -67,7 +67,7 @@ test('real DeepSeek extension omits multi-MiB history only for title calls and r
   const body = { model: 'deepseek-flash', max_tokens: 1024,
     system: 'Return a title.', messages: [{ role: 'user', content: 'Small excerpt' }] }
   const prepare = (purpose) => ctx.deepseekLlmApiExtensions.prepare({
-    body, sessionId: session.id, purpose, signal: new AbortController().signal,
+    body, hostname: 'api.deepseek.com', sessionId: session.id, purpose, signal: new AbortController().signal,
   })
   const snapshotEvents = session.snapshotEvents
   const eventAt = session.eventAt

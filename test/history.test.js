@@ -2,15 +2,17 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 let runtime
 try {
-  const [{ Session }, { createUserMessage }, { createHistoryAdapter }] = await Promise.all([
-    import('@deepseek-ai/dsh-session'), import('@deepseek-ai/dsh-llm'), import('../lib/history.js'),
+  const [sessions, { createUserMessage }, { createHistoryAdapter }] = await Promise.all([
+    import('./host-session.js'), import('@deepseek-ai/dsh-llm'), import('../lib/history.js'),
   ])
-  runtime = { Session, createUserMessage, createHistoryAdapter }
-} catch { /* Host packages are optional in a standalone checkout. */ }
+  runtime = { ...sessions, createUserMessage, createHistoryAdapter }
+} catch (error) {
+  if (error.code !== 'ERR_MODULE_NOT_FOUND') throw error
+}
 const skip = !runtime && 'Host dependencies unavailable'
 
 function fixture(options = {}) {
-  const { Session, createUserMessage, createHistoryAdapter } = runtime
+  const { createSession, createUserMessage, createHistoryAdapter } = runtime
   const sessions = new Map()
   const db = new Map()
   const writes = []
@@ -18,7 +20,7 @@ function fixture(options = {}) {
   const notifications = []
   const checkpoints = []
   const eventsOf = (id, pinned = false) => {
-    const s = Session.create(id)
+    const s = createSession(id)
     const events = [s.append('user/message', createUserMessage({
       content: [{ type: 'text', text: '历史会话标题生成测试' }], source: { kind: 'user' },
     }), { surfaceOp: 'append' })]
@@ -105,9 +107,18 @@ test('cold preview reads only; cold generation appends valid contiguous events a
   assert.deepEqual(h.writes.map((event) => event.seq), [1, 2, 3])
   assert.equal(h.db.get('cold').locked, false)
   assert.equal(h.sessions.size, 0)
-  const restored = runtime.Session.fromRestore('cold', h.db.get('cold').events,
-    h.db.get('cold').header, 0, 'shared-frozen', [])
+  const restored = runtime.restoreSession(h.db.get('cold').header, h.db.get('cold').events)
   assert.equal(restored.seq, 5) // a fresh detached restore adds its own end-seed boundary
+})
+
+test('an existing restore boundary is never appended twice', { skip }, async () => {
+  const h = fixture()
+  const row = h.db.get('cold')
+  row.events.push(Object.freeze({ type: 'session/end-seed', data: Object.freeze({}), seq: 1, time: Date.now() }))
+  const result = await h.adapter.refresh({ id: 'cold' }, { force: false })
+  assert.equal(result.ok, true, result.error?.stack)
+  assert.deepEqual(h.writes.map(e => e.type), ['session/title-llm-request', 'session/title'])
+  assert.deepEqual(h.writes.map(e => e.seq), [2, 3])
 })
 
 test('single-target inspection is read-only and never scans the whole corpus', { skip }, async () => {
