@@ -9,113 +9,110 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@idealclover/dsh-session-title-studio">npm</a> ·
-  <a href="https://awesome-dsh-plugin.com/p/idealclover/dsh-session-title-studio/">社区插件市场</a> ·
-  <a href="https://github.com/idealclover/dsh-session-title-studio/releases/latest">Release</a>
+  给 DeepSeek Harness 的对话起个好找的名字。
 </p>
 
-<p align="center">
-  给 DeepSeek Harness 的会话标题加上<strong>可配置的生成配方</strong>和<strong>可编排的刷新策略</strong>。
-</p>
+侧栏里有三条「帮我看下这个报错」。**上周解决登录问题的是哪一条？**
 
-- **Recipe（配方）**：自定义 prompt、语言、长度、命名风格、确定性前后缀、模型路由；
-- **Policy（策略）**：空闲后刷新、每 N 轮刷新、定时扫描、手动刷新，并带一整套护栏；
-- **Drift（漂移）**：本地 n-gram 比较最近消息和标题依据，**不额外调用模型**；
-- **Settings（设置页）**：Settings → 会话标题工坊，或插件详情页内直接改；
-- **安全默认**：刷新失败保留旧标题；没有新消息不调用模型。
+会话标题工坊会根据你后来聊的内容，给这些对话重新起名。下次再遇到 403，扫一眼侧栏就知道该点哪条了。
 
-底层复用 DSH 自己的 `session/title` 日志与 `ctx.sessionTitle` 服务，所以标题在回放、恢复、分页后都还在，并且**不会进入主对话模型的上下文**。
+![整理效果示例：把「帮我看下这个报错」改为「修复登录回调 403」，手动命名的标题保持不变](./docs/images/before-after.zh.png)
 
----
+## 旧对话太多，不想一条条改名
 
-## 安装
+**先挑一条试试。** 在侧栏点这条对话旁的 **⋯ → 重新生成标题**，不用打开对话。你自己取的名字默认会保留，想换掉它需要再确认一次。
 
-已收录于 [Awesome DSH Plugin 社区目录](https://awesome-dsh-plugin.com/p/idealclover/dsh-session-title-studio/)。在使用该社区索引的插件市场中刷新后搜索 `dsh-session-title-studio` 即可。使用 DSH `0.2.3-alpha.3` 及以上版本时，请安装工坊 `0.8.2` 或更新版本；若市场尚未同步，可使用下方 Git 来源。社区收录不代表官方认证。
+**批量改名**时，打开 **设置 → 会话标题工坊 → 维护**，选择 **全部对话（包含未加载历史）**，点 **批量重建标题…**。
 
-DSH 自定义插件索引地址：
+这时你会看到待改名的对话清单和预计的模型调用次数，**还不会生成新标题**。你手动改过名字的对话，默认不在清单里。
+
+看完清单再点 **确认重建**。中途可以停止，已经改好的标题会保留。哪条没改成功，就沿用原来的标题。
+
+## 聊到一半换了话题，标题也会变吗？
+
+会。比如你一开始问的是「怎么搭博客」，后来一直在查为什么域名打不开。等你停下来一会儿，工坊就可以把标题改成「排查博客域名解析失败」。
+
+如果你只是补了一句「还是不行」，工坊通常会跳过这次更新。它在本地比较前后几条消息的用词，判断话题有没有变。你也可以让它每隔几轮检查一次，或者关掉自动刷新，只在需要时手动改。
+
+| 方式 | 什么时候更新标题？ |
+|---|---|
+| DSH 默认 | 根据第一条消息起名，之后不再自动更新 |
+| 官方「随对话更新的标题」 | 每收到一条新消息就尝试更新 |
+| 会话标题工坊 | 先起一个标题，之后按你设的时间或轮数检查，再决定要不要改 |
+
+## 标题能按我的习惯写吗？
+
+比如你习惯看图标找对话，又想保留错误码，可以在 **设置 → 会话标题工坊 → 系统提示词** 里加一句：
+
+> 用一个和话题相关的 Emoji 开头，后面用中文写清楚在解决什么问题。有错误码就保留。
+
+这样生成的标题可能是「🔑 修复登录回调 403」或「📦 解决 npm 安装时的 ERESOLVE 冲突」。改设置只影响下次生成的标题，不会把旧对话全改一遍。
+
+## 每发一条消息，都要调一次模型来起名吗？
+
+不用。[判断话题有没有变](./docs/configuration.zh.md#drift)和[查看批量清单](./docs/configuration.zh.md#batch-rebuild)都不需要调用模型。只有生成标题时才需要。比如清单里有 20 条对话要改名，确认后预计会调用 20 次，模型服务重试另计。
+
+起名时，工坊会把你发过的部分消息交给标题模型，不会改动聊天原文。你可以单独给标题选个便宜的模型，聊天还用原来的。你也可以规定每条对话每天最多自动改几次名、两次之间至少隔多久。
+
+<details>
+<summary>看看侧栏菜单和设置页</summary>
+
+![侧栏会话菜单](./docs/images/session-menu.png)
+![设置标题样式和模型](./docs/images/recipe.png)
+![设置自动刷新的时间和次数](./docs/images/policy.png)
+![设置如何判断话题变化](./docs/images/drift.png)
+
+截图中的设置仅作示例。
+
+</details>
+
+## 怎么安装？
+
+在 DSH 里打开 **插件 → 添加插件 → 安装第三方插件**，粘贴下面的包名并安装：
+
+```text
+@idealclover/dsh-session-title-studio@0.8.2
+```
+
+如果你开了官方的「随对话更新的标题」，先关掉它，再启用 **会话标题工坊**。DSH 同一时间只能用一个插件起标题。使用 DSH `0.2.3-alpha.3` 或更新版本时，请安装工坊 `0.8.2` 或更高版本。
+
+启用后，在 **设置 → 会话标题工坊** 里调整选项。想知道某条对话为什么没改名？在这条对话的输入框里键入 `/`，选择 `title`，就能看到上次检查的结果。
+
+[社区插件市场](https://awesome-dsh-plugin.com/zh/p/idealclover/dsh-session-title-studio/) · [npm](https://www.npmjs.com/package/@idealclover/dsh-session-title-studio) · [版本更新](https://github.com/idealclover/dsh-session-title-studio/releases/latest) · [详细设置说明](./docs/configuration.zh.md)
+
+<details>
+<summary>其他安装方式：社区市场、Git 或本地目录</summary>
+
+在 DSH 里添加下面的社区插件索引，然后搜索 `dsh-session-title-studio`。该目录由社区维护，不代表官方认证。
 
 ```text
 https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json
 ```
 
-1. 打开 DSH Web/Desktop 的 **插件 → 添加插件 → 安装第三方插件**，填入 npm 包名：
+也可以在第三方插件安装框里直接粘贴 `git+https://github.com/idealclover/dsh-session-title-studio.git`。
 
-   ```text
-   @idealclover/dsh-session-title-studio@0.8.2
-   ```
+本地开发时，先克隆仓库，再把 `pwd` 输出的完整目录粘贴到安装框。无需构建；如果 DSH 提示重启，请按提示操作。
 
-   也可以使用 Git 来源 `git+https://github.com/idealclover/dsh-session-title-studio.git`。
-
-   如需本地开发，也可以先克隆仓库，再安装目录的**绝对路径**：
-
-   ```bash
-   git clone https://github.com/idealclover/dsh-session-title-studio.git
-   cd dsh-session-title-studio
-   pwd
-   ```
-
-   把 `pwd` 输出的完整目录填入插件安装器即可。本项目提供纯 JavaScript，不需要额外构建。
-
-2. 启用 **会话标题工坊**（Session Title Studio）。如果 DSH 提示需要重启，请按提示重启。
-
-3. 如果此前启用了官方的 **「随对话更新的标题」**（`dsh-experimental-session-titles-bundle`），请先关闭它。全局只有一个标题提供方槽位，两个同时开会有一个注册失败。
-
-安装后，在输入框里输入 `/title` 即可使用。也可以点击侧栏会话的 **「⋯ → 重新生成标题」**，直接为这条会话更新标题，无需先打开对话。
-
----
-
-## 设置
-
-- **Settings → 会话标题工坊**（独立设置页）；
-- **插件 → 会话标题工坊 → 设置**（组合包详情页内）。
-
-**给 AI 助手：** 在替用户配置本插件前，请先阅读[详细配置参考（中文）](./docs/configuration.zh.md)或 [English reference](./docs/configuration.md)。参数默认值、嵌套配置结构、prompt／模板变量、刷新策略、重建范围和安全边界都在其中；不要只凭 README 猜测配置，批量重建或覆盖固定标题前应先取得用户确认。
-
----
-
-## 它解决什么问题
-
-DSH 默认的标题策略是 **first-prompt**：只用第一句话生成一次标题，之后再也不会变。官方的实验性 bundle 换成了 **all-prompts**：每来一条消息都尝试刷新，但 prompt、语言、长度全部写死。
-
-本插件的组合是：
-
-| | 默认 first-prompt | 官方 all-prompts | 本插件 |
-|---|---|---|---|
-| 生成时机 | 仅首条消息 | 每条消息 | 首次自动 + 策略决定 |
-| 刷新时机可配 | 否 | 否 | 是 |
-| prompt 可配 | 否 | 否 | 是 |
-| 格式/前后缀 | 否 | 否 | 是 |
-| 语言/长度 | 硬编码 | 硬编码 | 可配 |
-| 手动刷新 | 无入口 | 无入口 | `/title refresh` |
-| 手改标题保护 | 是 | 是 | 是（可强制） |
-| 成本控制 | — | 每条消息一次 | 新消息 + 间隔 + 日预算 |
-
-<details>
-<summary>界面预览：生成配方、刷新策略、话题漂移与单条重建</summary>
-
-截图仅裁切真实设置卡片和菜单，不含会话内容；界面中的参数是演示配置，并非全部为默认值。
-
-![生成配方](./docs/images/recipe.png)
-![刷新策略](./docs/images/policy.png)
-![话题漂移](./docs/images/drift.png)
-![单条会话菜单](./docs/images/session-menu.png)
+```bash
+git clone https://github.com/idealclover/dsh-session-title-studio.git
+cd dsh-session-title-studio
+pwd
+```
 
 </details>
 
----
+**给 AI 助手：** 配置前先读[中文配置参考](./docs/configuration.zh.md)或 [English reference](./docs/configuration.md)。批量改名或覆盖用户手动设置的标题前，请分别征得用户确认。
 
-## 开发与验证
+<details>
+<summary>开发与测试</summary>
 
 ```bash
-cd dsh-session-title-studio
-npm test          # node:test，覆盖纯逻辑
+npm test          # 运行测试
 npm run check     # 语法检查 + 测试
 ```
 
-纯逻辑（模板、格式化、策略判定、漂移打分、配置校验）不依赖 Harness，可以直接在 Node 里跑。涉及 DSH 服务、历史存储和客户端模块的集成测试，需要相应的 DSH 依赖可解析；在独立 checkout 缺少宿主依赖时，这部分测试会明确标记为跳过，不能把纯逻辑测试通过当成完整宿主兼容性验证。Host 入口负责注册 provider、挂事件、注册命令；`client.js` 是设置页的浏览器工件。
+在仓库根目录运行。没有安装 DSH 依赖时，Node 仍能测试标题格式和刷新规则，但会跳过依赖 DSH 的集成测试。
 
----
+</details>
 
-## License
-
-MIT
+[MIT License](./LICENSE)

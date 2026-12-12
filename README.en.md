@@ -9,113 +9,108 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/@idealclover/dsh-session-title-studio">npm</a> ·
-  <a href="https://awesome-dsh-plugin.com/p/idealclover/dsh-session-title-studio/">Community marketplace</a> ·
-  <a href="https://github.com/idealclover/dsh-session-title-studio/releases/latest">Release</a>
+  Give your DeepSeek Harness chats names you can find again.
 </p>
 
-<p align="center">
-  Add <strong>configurable title recipes</strong> and <strong>refresh policies</strong> to DeepSeek Harness sessions.
-</p>
+Three chats in your sidebar are called “Can you check this error?” **Which one had the fix for last week’s login bug?**
 
-- **Recipe**: custom prompts, language, length, naming style, deterministic prefixes/suffixes, and model routing.
-- **Policy**: refresh after idle, every N turns, on an interval, or manually, with safeguards.
-- **Drift**: compare recent messages with the current title's basis using local n-grams, with **no extra model calls**.
-- **Settings**: configure it in Settings → Title Studio or directly on the plugin details page.
-- **Safe defaults**: failed refreshes keep the previous title; no new messages means no automatic model request.
+Session Title Studio uses what you wrote later in each chat to give it a more specific title. The next time you hit a 403, you can spot the right conversation without opening all three.
 
-Titles reuse DSH's log-backed `session/title` state and `ctx.sessionTitle` service, so they survive replay, restore, and pagination, and **never enter the main model's context**.
+![Example: three identical titles now distinguish a login error, a build failure and a database timeout. A manually named chat keeps its title.](./docs/images/before-after.en.png)
 
----
+## How do I clean up old titles?
 
-## Install
+**Try one first.** In the sidebar, choose **⋯ → Regenerate title** next to a chat. You don’t need to open it. If you named that chat yourself, Studio asks before replacing your title.
 
-Listed in the [Awesome DSH Plugin community directory](https://awesome-dsh-plugin.com/p/idealclover/dsh-session-title-studio/). Refresh a marketplace that uses this index and search for `dsh-session-title-studio`. For DSH `0.2.3-alpha.3` and later, install Studio `0.8.2` or newer. If the catalog is behind, use the Git source below. Community listing is not official certification.
+**For a whole batch**, open **Settings → Title Studio → Maintenance**, choose **All conversations (including unloaded history)**, then click **Rebuild titles…**.
 
-Custom plugin index URL for DSH:
+You’ll see which chats would change and how many model requests to expect. Chats you named yourself are skipped by default. **No new titles have been generated yet.** Click **Confirm rebuild** when you’re ready. You can stop partway through and keep the changes already made. If a request fails, that chat keeps its old title.
+
+## What if the conversation changes direction?
+
+Say you start by asking how to set up a blog, then spend the next few turns troubleshooting DNS. After you pause, Studio can update the title to “Fix DNS resolution for the blog.”
+
+A follow-up like “Still not working” usually won’t trigger a rewrite. Studio compares the wording of recent messages with earlier ones on your device. You can have it check every few turns, or turn off automatic refreshes and update titles yourself.
+
+| Option | When does the title change? |
+|---|---|
+| DSH default | Once, based on your first message. |
+| Official “Refresh titles as you chat” | Tries to update after each new message. |
+| Session Title Studio | Names the chat up front, then checks whether it needs a new title on your schedule. |
+
+## Can I use my own naming style?
+
+If you skim the sidebar for icons and error codes, try adding this to **Settings → Title Studio → System prompt**:
+
+> Start with one relevant emoji. Name the problem in a few words and keep any error codes.
+
+You might get “🔑 Fix login callback 403” or “📦 Resolve npm ERESOLVE conflict.” Changing the prompt affects the next title Studio generates. It won’t rename your existing chats all at once.
+
+## How many model calls does this take?
+
+[Reviewing a batch](./docs/configuration.md#batch-rebuild) and [checking for topic changes](./docs/configuration.md#drift) take no model calls. **Generating a title does.** If the list shows 20 chats to rename, expect about 20 requests after you confirm, plus any retries by the provider.
+
+Studio sends a selection of your messages to the title model. Your original chat stays intact. You can choose a less expensive model for titles without changing your chat model, set a minimum time between automatic updates and cap them per chat per day.
+
+<details>
+<summary>See the sidebar menu and settings</summary>
+
+![Sidebar menu](./docs/images/session-menu.png)
+![Title style and model](./docs/images/recipe.png)
+![Automatic update schedule and limits](./docs/images/policy.png)
+![Topic change detection](./docs/images/drift.png)
+
+The screenshots show example settings, not necessarily the defaults.
+
+</details>
+
+## Installation
+
+In DSH, open **Plugins → Add plugin → Install a third-party plugin** and paste this package name:
+
+```text
+@idealclover/dsh-session-title-studio@0.8.2
+```
+
+If you use **Refresh titles as you chat**, turn it off before enabling **Session Title Studio**. DSH can use only one title provider at a time. For DSH `0.2.3-alpha.3` or later, install Studio `0.8.2` or newer.
+
+Open **Settings → Title Studio** to customize it. Wondering why a particular title hasn’t changed? Type `/` in that chat and select `title` to see the result of the last check.
+
+[Community marketplace](https://awesome-dsh-plugin.com/p/idealclover/dsh-session-title-studio/) · [npm](https://www.npmjs.com/package/@idealclover/dsh-session-title-studio) · [Release notes](https://github.com/idealclover/dsh-session-title-studio/releases/latest) · [Settings guide](./docs/configuration.md)
+
+<details>
+<summary>Other installation options: community marketplace, Git or local folder</summary>
+
+Add this community index to DSH and search for `dsh-session-title-studio`. A community listing is not official certification.
 
 ```text
 https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json
 ```
 
-1. Open **Plugins → Add plugin → Install a third-party plugin** in DSH Web/Desktop and enter the npm package:
+You can also paste `git+https://github.com/idealclover/dsh-session-title-studio.git` into the third-party plugin installer.
 
-   ```text
-   @idealclover/dsh-session-title-studio@0.8.2
-   ```
+For local development, clone the repository and paste the absolute path printed by `pwd` into the installer. No build is required. Restart DSH if prompted.
 
-   Alternatively, use the Git source `git+https://github.com/idealclover/dsh-session-title-studio.git`.
-
-   For local development, clone the repository and install its **absolute directory path** instead:
-
-   ```bash
-   git clone https://github.com/idealclover/dsh-session-title-studio.git
-   cd dsh-session-title-studio
-   pwd
-   ```
-
-   Paste the full directory printed by `pwd` into the plugin installer. This package ships plain JavaScript; no extra build step is required.
-
-2. Enable **Session Title Studio**. If DSH requests a restart, restart it.
-
-3. If the official **“Refresh titles as you chat”** bundle (`dsh-experimental-session-titles-bundle`) is enabled, disable it first. Only one title provider can be registered globally; enabling both causes one to fail registration.
-
-After installation, use `/title` in the composer, or choose **⋯ → Regenerate title** on a sidebar conversation to update that title without opening the conversation.
-
----
-
-## Settings
-
-- **Settings → Title Studio** (dedicated settings page).
-- **Plugins → Session Title Studio → Settings** (inside the bundle details page).
-
-**For AI assistants:** Before configuring this plugin for a user, read the [detailed configuration reference](./docs/configuration.md) or [简体中文参考](./docs/configuration.zh.md). Defaults, nested config layout, prompts/template variables, refresh policies, rebuild scopes, and safety boundaries are documented there. Do not infer configuration from the README alone; obtain user confirmation before a batch rebuild or replacing pinned titles.
-
----
-
-## What it solves
-
-DSH's default **first-prompt** strategy generates a title from the first message and never updates it. The official experimental **all-prompts** bundle attempts a refresh with every new message, but hard-codes its prompt, language behavior, and title length.
-
-This plugin combines:
-
-| | Default first-prompt | Official all-prompts | This plugin |
-|---|---|---|---|
-| Generation timing | First message only | Every message | Initial generation + policy |
-| Configurable refresh timing | No | No | Yes |
-| Configurable prompt | No | No | Yes |
-| Format/prefix/suffix | No | No | Yes |
-| Language/length | Hard-coded | Hard-coded | Configurable |
-| Manual refresh | No UI entry | No UI entry | `/title refresh` |
-| Manual-title protection | Yes | Yes | Yes, with an explicit force option |
-| Cost controls | — | One call per message | New input + spacing + daily budget |
-
-<details>
-<summary>Interface previews: recipes, policies, topic drift, and single-session regeneration</summary>
-
-These are cropped captures of the actual settings cards and menu, with no conversation content. The displayed settings are examples, not necessarily defaults.
-
-![Title recipe](./docs/images/recipe.png)
-![Refresh policy](./docs/images/policy.png)
-![Topic drift](./docs/images/drift.png)
-![Single-session menu](./docs/images/session-menu.png)
+```bash
+git clone https://github.com/idealclover/dsh-session-title-studio.git
+cd dsh-session-title-studio
+pwd
+```
 
 </details>
 
----
+**For AI assistants:** Read the [configuration reference](./docs/configuration.md) or [简体中文参考](./docs/configuration.zh.md) before changing settings. Get the user’s consent before a batch rebuild and separate consent before replacing manually named titles.
 
-## Development and verification
+<details>
+<summary>Development and tests</summary>
 
 ```bash
-cd dsh-session-title-studio
-npm test          # node:test, including pure logic
-npm run check     # syntax checks + tests
+npm test          # Run tests
+npm run check     # Check syntax and run tests
 ```
 
-Pure logic (templates, formatting, policy decisions, drift scoring, and config validation) runs without Harness. Integration tests for DSH services, persisted history, and Client modules require the corresponding DSH packages to be resolvable. They explicitly skip when Host dependencies are absent in a standalone checkout; passing the pure suite is not a substitute for Host compatibility testing. The Host entry registers the provider, event listeners, and commands; `client.js` is the browser artifact for the settings page.
+Run these in the repository root. Without DSH dependencies, Node can still test formatting and refresh rules, but skips the integration tests that require DSH.
 
----
+</details>
 
-## License
-
-MIT
+[MIT License](./LICENSE)
