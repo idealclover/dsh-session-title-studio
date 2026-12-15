@@ -107,6 +107,35 @@ test('repair refreshes exact cold snapshots and notifications using only read ha
   assert.equal(emitted[0].projections.values.title, '🧪 New title')
 })
 
+test('0.3 synchronization closes read views and never pushes stopped or aborted projections', async () => {
+  for (const mode of ['ok', 'stopped', 'abort']) {
+    const controller = new AbortController()
+    const calls = []
+    const data = { header, persistedEventCount: 15, close: async () => calls.push('close') }
+    const ctx = {
+      sessions: { get: () => undefined },
+      get: key => ({
+        sessionPersistence: { list: async () => [{ header }] },
+        sessionData: { open: async (id, options) => {
+          assert.equal(id, 'cold')
+          assert.deepEqual(options, { mode: 'read', signal: controller.signal })
+          return data
+        } },
+      })[key],
+      sessionProjections: { getProjections(view) {
+        assert.equal(view, data)
+        if (mode === 'abort') controller.abort()
+        return { ...exact, meta: { title: { error: mode === 'stopped' } } }
+      } },
+      emit: (_, summary) => calls.push(summary.projections.asOfSeq),
+    }
+    const result = synchronizeStoredTitles(ctx, controller.signal)
+    if (mode === 'abort') await assert.rejects(result, { name: 'AbortError' })
+    else assert.equal((await result).failures.length, mode === 'stopped' ? 1 : 0)
+    assert.deepEqual(calls, mode === 'ok' ? ['close', 14] : ['close'])
+  }
+})
+
 // Exercise the installed Client's merge rule too, not a made-up store. The
 // framework package is optional for a standalone source checkout.
 let ProjectionValueStore

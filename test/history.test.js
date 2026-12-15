@@ -54,7 +54,8 @@ function fixture(options = {}) {
   let modelCalls = 0
   let liveCalls = 0
   const ctx = {
-    get: (name) => name === 'sessionPersistence' ? store : name === 'sessionProjectionCache' && options.publication ? {
+    get: (name) => name === 'sessionData' ? { getState: () => undefined }
+      : name === 'sessionPersistence' ? store : name === 'sessionProjectionCache' && options.publication ? {
       write: async (session) => {
         assert.equal(db.get(session.id).locked, true, 'cache repair must finish while writer ownership is held')
         assert.equal(db.get(session.id).events.at(-1).type, 'session/title')

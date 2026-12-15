@@ -6,9 +6,16 @@ const modern = !core.Session?.fromRestore
 const store = modern ? await import('@deepseek-ai/dsh-session-store') : core
 const data = modern ? await import('@deepseek-ai/dsh-session-data') : undefined
 export const SessionStore = store.SessionStore
+export const stateMap = typeof data?.ArraySessionData.prototype.getState === 'function'
 
-function memory(header, events = []) {
-  return new data.ArraySessionData(core.checkSessionLog(header.id, header, events, 0, 'snapshot'))
+export async function mountSessionData(ctx) {
+  if (!stateMap) return
+  const { PersistedSessionDataService } = await import('@deepseek-ai/dsh-session-data-persisted')
+  await ctx.plugin(PersistedSessionDataService)
+}
+
+function memory(header, events = [], service) {
+  return new data.ArraySessionData(core.checkSessionLog(header.id, header, events, 0, 'snapshot'), service)
 }
 
 export function createSession(id, meta = {}) {
@@ -25,7 +32,7 @@ export function restoreSession(header, events) {
 
 export function createLiveSession(ctx, id) {
   if (!modern) return ctx.sessions.create(id)
-  const session = ctx.sessions.prepare(memory(core.buildSessionHeader(id)), { mode: 'create' })
+  const session = ctx.sessions.prepare(memory(core.buildSessionHeader(id), [], ctx.get('sessionData')), { mode: 'create' })
   ctx.effect(() => ctx.sessions.enter(session))
   ctx.sessions.announce(session)
   return session

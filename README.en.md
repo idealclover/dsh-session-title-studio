@@ -30,7 +30,7 @@ Titles reuse DSH's log-backed `session/title` state and `ctx.sessionTitle` servi
 
 ## Install
 
-Listed in the [Awesome DSH Plugin community directory](https://awesome-dsh-plugin.com/p/idealclover/dsh-session-title-studio/). Refresh a marketplace that uses this index and search for `dsh-session-title-studio`. For DSH `0.2.3-alpha.3` and later, install Studio `0.8.2` or newer. If the catalog is behind, use the Git source below. Community listing is not official certification.
+Listed in the [Awesome DSH Plugin community directory](https://awesome-dsh-plugin.com/p/idealclover/dsh-session-title-studio/). Refresh a marketplace that uses this index and search for `dsh-session-title-studio`. For DSH `0.3.0-rc.1` and later `0.3.x` releases, install Studio `0.9.0` or newer. If the catalog is behind, use the [GitHub package](https://github.com/idealclover/dsh-session-title-studio/releases/download/v0.9.0/dsh-session-title-studio.tgz). Community listing is not official certification.
 
 Custom plugin index URL for DSH:
 
@@ -41,7 +41,7 @@ https://cdn.jsdelivr.net/npm/dsh-plugin-catalog/index.json
 1. Open **Plugins → Add plugin → Install a third-party plugin** in DSH Web/Desktop and enter the npm package:
 
    ```text
-   @idealclover/dsh-session-title-studio@0.8.2
+   @idealclover/dsh-session-title-studio@0.9.0
    ```
 
    Alternatively, use the Git source `git+https://github.com/idealclover/dsh-session-title-studio.git`.
