@@ -1,6 +1,6 @@
 {
   "name": "@idealclover/dsh-session-title-studio",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "Retitle DeepSeek Harness chats in bulk, preview request counts, and refresh titles as topics change with local drift detection and a separate title model option.",
   "author": "idealclover",
   "homepage": "https://github.com/idealclover/dsh-session-title-studio#readme",
@@ -47,7 +47,7 @@
   ],
   "engines": {
     "node": "^22.19.0 || >=24.0.0",
-    "dsh": ">=0.2.1-rc.1 <0.3.0-0"
+    "dsh": ">=0.2.1-rc.1 <0.3.0-0 || ^0.3.0-rc.1"
   },
   "dsh": {
     "bundle": {
@@ -66,13 +66,13 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.5",
-    "@deepseek-ai/dsh-commands": "^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1",
-    "@deepseek-ai/dsh-session": "^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1",
-    "@deepseek-ai/dsh-session-store": "^0.2.3-alpha.3",
-    "@deepseek-ai/dsh-session-data": "^0.2.3-alpha.3",
+    "@deepseek-ai/dsh-commands": "^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-rc.1",
+    "@deepseek-ai/dsh-session": "^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-store": "^0.2.3-alpha.3 || ^0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-data": "^0.2.3-alpha.3 || ^0.3.0-rc.1",
     "zod": "^4.4.3",
-    "@deepseek-ai/dsh-session-title": "^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1",
-    "@deepseek-ai/dsh-session-title-llm": "^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1",
+    "@deepseek-ai/dsh-session-title": "^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-rc.1",
+    "@deepseek-ai/dsh-session-title-llm": "^0.2.1-rc.1 || ^0.2.2-rc.1 || ^0.2.3-alpha.1 || ^0.3.0-rc.1",
     "@deepseek-ai/schemastery": "^3.18.5"
   },
   "peerDependenciesMeta": {

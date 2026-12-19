@@ -12,6 +12,14 @@
   给 DeepSeek Harness 的对话起个好找的名字。
 </p>
 
+<p align="center">
+  <a href="#compatibility"><img alt="支持 DSH 0.2 和 0.3" src="https://img.shields.io/badge/DSH-0.2%20%7C%200.3-2563eb"></a>
+  <a href="#compatibility"><img alt="实测 DSH 0.3.0-rc.4" src="https://img.shields.io/badge/Tested-0.3.0--rc.4-brightgreen"></a>
+  <a href="https://www.npmjs.com/package/@idealclover/dsh-session-title-studio"><img alt="npm 版本" src="https://img.shields.io/npm/v/@idealclover/dsh-session-title-studio"></a>
+  <a href="https://api.npmjs.org/downloads/point/last-month/@idealclover%2Fdsh-session-title-studio"><img alt="npm 近 30 天下载量" src="https://img.shields.io/npm/dm/@idealclover/dsh-session-title-studio"></a>
+  <a href="./LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/License-MIT-blue"></a>
+</p>
+
 侧栏里有三条「帮我看下这个报错」。**上周解决登录问题的是哪一条？**
 
 会话标题工坊会根据你后来聊的内容，给这些对话重新起名。下次再遇到 403，扫一眼侧栏就知道该点哪条了。
@@ -66,15 +74,19 @@
 
 </details>
 
+<a id="compatibility"></a>
+
 ## 怎么安装？
+
+**用 DSH 0.3 的话，请安装工坊 0.9.0 或更新版本。** 工坊 0.9.0 支持 DSH 0.2（从 `0.2.1-rc.1` 起）和 0.3（从 `0.3.0-rc.1` 起）。已在 `0.2.2-rc.3`、`0.3.0-rc.1` 和 `0.3.0-rc.4` 上做过回归测试。
 
 在 DSH 里打开 **插件 → 添加插件 → 安装第三方插件**，粘贴下面的包名并安装：
 
 ```text
-@idealclover/dsh-session-title-studio@0.8.2
+@idealclover/dsh-session-title-studio@0.9.0
 ```
 
-如果你开了官方的「随对话更新的标题」，先关掉它，再启用 **会话标题工坊**。DSH 同一时间只能用一个插件起标题。使用 DSH `0.2.3-alpha.3` 或更新版本时，请安装工坊 `0.8.2` 或更高版本。
+如果你开了官方的「随对话更新的标题」，先关掉它，再启用 **会话标题工坊**。DSH 同一时间只能用一个插件起标题。如果市场还没同步，可以直接用 [GitHub 安装包](https://github.com/idealclover/dsh-session-title-studio/releases/download/v0.9.0/dsh-session-title-studio.tgz)。
 
 启用后，在 **设置 → 会话标题工坊** 里调整选项。想知道某条对话为什么没改名？在这条对话的输入框里键入 `/`，选择 `title`，就能看到上次检查的结果。
 

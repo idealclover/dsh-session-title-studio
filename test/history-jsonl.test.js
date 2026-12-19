@@ -56,7 +56,16 @@ test('real JSONL cold preview is read-only and rebuild durably appends under own
     }
   })
 
+  await runtime.mountSessionData(ctx)
   await ctx.plugin(SessionStore)
+  const pushes = []
+  if (runtime.stateMap) {
+    const { SessionProjectionRegistry } = await import('@deepseek-ai/dsh-session-projection')
+    await ctx.plugin(SessionProjectionRegistry)
+    ctx.provide('agents', { get: () => undefined })
+    await ctx.plugin(runtime.SessionTitleService, { fallbackMaxWords: 6, fallbackMaxBytes: 60, maxTitleBytes: 80 })
+    ctx.on('api-session/added', summary => { pushes.push(summary) })
+  }
   const config = jsonl.Config({
     root: join(temp, 'sessions'), compression: 'none', listConcurrency: 1,
   })
@@ -156,6 +165,18 @@ test('real JSONL cold preview is read-only and rebuild durably appends under own
   assert.equal(ctx.sessions.get(id), undefined)
   assert.deepEqual(ctx.sessions.list(), [])
   assert.notDeepEqual(await readFile(artifact), before)
+  if (runtime.stateMap) {
+    assert.deepEqual(pushes.map(s => s.projections.values.title), ['Rebuilt cold JSONL title'])
+    const committed = await readFile(artifact)
+    const sync = await adapter.synchronizeTitles()
+    assert.deepEqual(sync, { synchronized: 1, skipped: 0, failures: [], modelRequests: 0 })
+    assert.equal(pushes.length, 2)
+    assert.equal(pushes[1].projections.asOfSeq, result.snapshot.eventSeq)
+    assert.equal(pushes[1].projections.values.title, 'Rebuilt cold JSONL title')
+    assert.deepEqual(await readFile(artifact), committed)
+    assert.deepEqual(ctx.sessions.list(), [])
+    assert.equal(modelCalls, 1)
+  }
 
   // A fresh writer proves release; read persisted events, not the return value.
   const reopened = await persistence.open(id, 'write')

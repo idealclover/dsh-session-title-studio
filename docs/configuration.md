@@ -230,7 +230,7 @@ Cold requests use the configured title model or the conversation's last recorded
 
 Since 0.7.1 a durable cold title checkpoints `sessionProjectionCache` while holding write ownership, then sends an `api-session/added` upsert with an exact committed log watermark after closing the writer. This updates both unopened list rows and already-read sequenced projections without opening their conversations. The original last-user-message time is retained, so bulk titles do not reorder all history as new activity. Derived cache or notification errors are warnings, not failures of an already saved model result.
 
-To repair titles saved by earlier versions, click **Maintenance → Sync saved titles to sidebar**. This reads stored logs, refreshes derived checkpoints and pushes exact titles: **no model request, no Agent activation and no session-log write**. The reported count is notifications pushed; the official cold projection path writes derived cache fail-soft in the background.
+To repair titles saved by earlier versions, click **Maintenance → Sync saved titles to sidebar**. This reads stored logs and pushes exact titles: **no model request, no Agent activation and no session-log write**. The reported count is notifications pushed. DSH 0.2 can refresh derived checkpoints in the background; 0.3 uses read-only session data to update the current sidebar without forcing a persistent cache write.
 
 ---
 
@@ -259,7 +259,7 @@ For a lower budget, disable idle refresh, lower the daily cap to 4, raise the dr
 
 - Manual titles are protected by default.
 - Failed generation keeps the previous title.
-- Cold-history rebuilding uses the tested DSH 0.2 persistence API and exclusive ownership, never force-overwriting corrupt, incompatible or currently-owned records.
+- Cold-history rebuilding uses the DSH 0.2 / 0.3 persistence API and exclusive ownership, never force-overwriting corrupt, incompatible or currently-owned records.
 - The daily budget is in-memory and resets on restart; the minimum interval is recovered from the title's `updatedAt`.
 - The base service caps titles at 80 UTF-8 bytes by default.
 - Long conversations retain first intent and recent messages with Unicode-safe head/tail clipping and exact rendered-byte budgeting. Fixed custom scaffolding that alone exceeds the budget is an explicit configuration error. Exact sampled source seqs and a separate coverage watermark prevent repeated automatic refreshes.

@@ -6,8 +6,8 @@
 
 ```yaml
 description:
-  en: Retitle historical chats in bulk after reviewing the target list and estimated request count, skip manually named chats by default, and use local topic detection to guide automatic title refreshes.
-  zh: 批量整理历史会话标题，确认前可查看目标清单和预计请求数，默认跳过手动命名的会话。自动刷新时在本地判断话题变化。
+  en: Supports DSH 0.3 and 0.2. Retitle old chats in bulk and refresh titles as topics change. Customize prompts, emoji and the title model.
+  zh: 已适配 DSH 0.3，兼容 0.2。批量整理历史会话标题，话题变化时自动更新。支持自定义提示词、Emoji 和独立标题模型，默认保留手动命名的标题。
 ```
 
 ## 社区短版
