@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Session Title Studio",
-    "description": "Configurable session-title recipes and refresh policies: prompt, language, format, idle/every-N/interval refreshes, topic drift detection, and a visual settings page."
+    "description": "Retitle old chats in bulk, skipping manually named chats by default. Under Settings → Title Studio → Maintenance, click Rebuild titles… to review the list and request estimate before confirming. For one chat, use ⋯ → Regenerate title in the sidebar. Customize prompts, choose a separate title model or refresh as topics change. Previews and topic checks run locally. Generation sends sampled user messages to the title model and may incur charges. Saved titles remain after disabling the plugin."
   }
 }

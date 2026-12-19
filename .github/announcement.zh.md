@@ -1,52 +1,58 @@
 # 会话标题工坊：推广文案草稿
 
-以下为可自行发布的文案，未代发到社区或社交账号。
+配图：[中文整理效果示例](../docs/images/before-after.zh.png) · [English example](../docs/images/before-after.en.png)。图中是虚构会话的整理前后对照，不是候选标题预览界面。
+
+## 社区目录简介（替换现有条目的 description）
+
+```yaml
+description:
+  en: Supports DSH 0.3 and 0.2. Retitle old chats in bulk and refresh titles as topics change. Customize prompts, emoji and the title model.
+  zh: 已适配 DSH 0.3，兼容 0.2。批量整理历史会话标题，话题变化时自动更新。支持自定义提示词、Emoji 和独立标题模型，默认保留手动命名的标题。
+```
 
 ## 社区短版
 
-给 DSH 做了个「会话标题工坊」：对话聊着聊着换主题，标题也可以跟上，不必每条消息都刷新。
+上周解决登录回调 403 的那段对话，侧栏里还叫「帮我看下这个报错」？
 
-- 自定义中文 / emoji 标题、prompt、长度与前后缀
-- 标题可以单独用一个模型，不改变会话主模型
-- 空闲、每 N 条消息或定时触发；本地话题漂移判断不额外调用模型
-- 侧栏「⋯ → 重新生成标题」，不用打开对话
-- 历史标题先预览再批量重建，手改标题默认保护
+我做了个 DSH 插件「会话标题工坊」。点侧栏 **⋯ → 重新生成标题**，不用打开对话就能改一条。历史会话多的话，在设置里先看要改哪些、预计调几次模型，确认后再批量整理。手动起的名字默认保留。
+
+之后聊到新话题，工坊会按你设的节奏在本地判断是否需要更新。判断和范围预览不调模型，生成标题才用模型，也可以单独选个便宜的。
 
 开源仓库：https://github.com/idealclover/dsh-session-title-studio
-安装与 Release：https://github.com/idealclover/dsh-session-title-studio/releases/latest
-
-生成标题本身仍会消耗所选模型请求；支持最小间隔和自动刷新日预算。欢迎试用、反馈问题。
+安装：在「插件 → 添加插件 → 安装第三方插件」粘贴 `@idealclover/dsh-session-title-studio`。
 
 ## 长版 / V2EX 或 GitHub Discussion 草稿
 
 ### 标题
 
-给 DeepSeek Harness 做了个会话标题插件：自定义中文 / emoji、按话题刷新、重建旧标题
+怎么找回那条「帮我看下这个报错」？给 DSH 做了个批量整理会话标题的插件
 
 ### 正文
 
-长对话经常从一个问题聊到另一个问题，但侧栏标题还停留在开头。另一种做法是每条消息都请求一次标题模型，不过有时没必要，也不方便控制格式。
+假设侧栏里有三条「帮我看下这个报错」，一条解决了登录回调 403，一条修好了构建，另一条在查数据库超时。下次想找其中一个解决方案，还得挨个点开。
 
-所以做了 Session Title Studio（会话标题工坊），把「生成什么样的标题」和「什么时候更新」分开配置。
+我做的 Session Title Studio（会话标题工坊）可以直接整理旧对话，也能让后续的标题跟着话题变。建议先试一条，再决定要不要处理历史记录。
 
-**配方：** prompt、语言、长度、风格、固定前后缀、独立标题模型都有可视化设置。比如要求“一个贴合主题的 emoji + 中文短标题”，也可以保留原有风格。
+**先试一条。** 在「设置 → 会话标题工坊」里选好语言和风格。比如给提示词加一句「用一个贴合主题的 Emoji 开头，接一个中文短标题，保留错误码」。回到侧栏，点会话的「⋯ → 重新生成标题」就能看效果。
 
-**策略：** 空闲后、每 N 条新用户消息、定时扫描或手动触发。自动更新有最小间隔、每日预算和手改标题保护；本地 n-gram 话题漂移检测不会另发模型请求。
+**再整理历史。** 在「维护」里选「全部对话（包含未加载历史）」，点「批量重建标题…」。先看清单、跳过项和预计请求数，这一步不生成候选标题，也不调模型。确认后逐条处理，默认跳过手动起名的会话。中途可以停，已经改好的标题会保留。
 
-**旧标题：** 在侧栏点「⋯ → 重新生成标题」就能单条更新，无需打开对话。也可以先预览范围和请求数量，再串行重建历史标题；覆盖固定标题需要明确确认。
+**以后什么时候改？** 可以在空闲后、每 N 轮或定时检查，本地比较新旧消息的用词，减少同一话题下的重复请求。可以设自动刷新的最短间隔和每日上限，也可以只手动改。
 
-标题写回 DSH 自身的日志状态，不改聊天原文，也不进入主对话的模型上下文。失败会保留旧标题，已有标题如果只是侧栏缓存没更新，还可以不调用模型同步。
+生成标题会把抽取的用户消息发给标题模型，批量处理预计每条目标会话一次请求，服务重试另计。可以单独给标题选模型，不改主对话模型。生成失败保留旧标题，不改聊天原文。
 
 项目与安装说明：https://github.com/idealclover/dsh-session-title-studio
 发布包：https://github.com/idealclover/dsh-session-title-studio/releases/latest
 
-这是社区插件，不是官方功能或认证。当前在 DSH 0.2.2-rc.1 验证，未来宿主升级仍需跟进兼容性。欢迎提 issue，尤其是更合适的标题配方和触发策略。
+你找旧会话时最想看到什么？项目名、错误码，还是最后的解决办法？欢迎分享你用得顺手的命名规则。
 
 ## English short version
 
-I built Session Title Studio for DeepSeek Harness: configurable prompts, language, formatting and a separate title model, plus idle/message-count/interval refresh policies. Local topic-drift detection makes no extra model calls. Regenerate a single sidebar title without opening the conversation, or preview and rebuild historical titles. Manually pinned titles are protected by default.
+Which “Can you check this error?” chat had the fix for that login callback 403?
 
-Title generation still uses your chosen model and its normal costs. Automatic refreshes support spacing and daily budgets.
+I built Session Title Studio for DeepSeek Harness to make old chats easier to find. Try **⋯ → Regenerate title** on one sidebar entry, then review the target list and request estimate before retitling old chats in bulk. Manually named chats are skipped by default.
+
+For ongoing conversations, local topic checks help avoid unnecessary refreshes. Checks and batch previews make no model calls. Generation sends sampled user messages to your chosen title model and may incur charges.
 
 Source: https://github.com/idealclover/dsh-session-title-studio
 Install: https://github.com/idealclover/dsh-session-title-studio/releases/latest

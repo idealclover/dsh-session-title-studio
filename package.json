@@ -1,7 +1,7 @@
 {
   "name": "@idealclover/dsh-session-title-studio",
   "version": "0.9.0",
-  "description": "Configurable session titles for DeepSeek Harness: prompt/format recipes, refresh policies, a visual settings page, and local topic-drift detection.",
+  "description": "Retitle DeepSeek Harness chats in bulk, preview request counts, and refresh titles as topics change with local drift detection and a separate title model option.",
   "author": "idealclover",
   "homepage": "https://github.com/idealclover/dsh-session-title-studio#readme",
   "repository": {
@@ -17,6 +17,9 @@
     "cordis",
     "plugin",
     "session-title",
+    "chat-history",
+    "batch-rename",
+    "topic-drift",
     "bundle"
   ],
   "type": "module",
