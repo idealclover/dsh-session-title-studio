@@ -214,3 +214,51 @@ test('failed durable append/flush never publishes a title as refreshed', { skip 
   assert.equal(h.notifications.length, 0)
   assert.equal(h.checkpoints.length, 0)
 })
+
+test('a repeated cold preview reuses summaries until the stored revision moves', { skip }, async () => {
+  const { createSession, createUserMessage, createHistoryAdapter } = runtime
+  let revision = 'rev-1'
+  let opens = 0
+  const rows = new Map()
+  for (const id of ['cached-a', 'cached-b']) {
+    const session = createSession(id)
+    rows.set(id, {
+      header: session.header,
+      events: [session.append('user/message', createUserMessage({
+        content: [{ type: 'text', text: '缓存复用的历史会话消息' }], source: { kind: 'user' },
+      }), { surfaceOp: 'append' })],
+    })
+  }
+  const store = {
+    list: async () => [...rows.values()].map((row) => ({ header: row.header, revision })),
+    open: async (id) => {
+      opens += 1
+      const row = rows.get(id)
+      return { header: row.header, read: async () => ({ events: row.events }), close: async () => {} }
+    },
+  }
+  const ctx = {
+    get: (name) => name === 'sessionData' ? { getState: () => undefined }
+      : name === 'sessionPersistence' ? store : undefined,
+    sessions: { list: () => [], get: () => undefined, messageProjections: [] },
+    sessionTitle: { get: () => undefined },
+    logger: { warn() {} },
+  }
+  const adapter = createHistoryAdapter(ctx, {
+    generate: async () => ({}),
+    refreshLive: async () => ({}),
+    policy: () => ({ includeSubagents: false }),
+    inputCountOf: () => 1,
+  })
+  const first = await adapter.enumerate()
+  assert.deepEqual(first.entries.map((entry) => entry.id), ['cached-a', 'cached-b'])
+  assert.equal(opens, 2, 'the first preview opens every cold session')
+  const second = await adapter.enumerate()
+  assert.equal(opens, 2, 'an unchanged stored revision must not reopen anything')
+  assert.deepEqual(second.entries.map((entry) => entry.id), first.entries.map((entry) => entry.id))
+  assert.deepEqual(second.entries.map((entry) => entry.title), first.entries.map((entry) => entry.title))
+  revision = 'rev-2'
+  const third = await adapter.enumerate()
+  assert.equal(opens, 4, 'a changed stored revision must re-read every session')
+  assert.deepEqual(third.entries.map((entry) => entry.id), first.entries.map((entry) => entry.id))
+})

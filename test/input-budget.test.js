@@ -159,3 +159,18 @@ test('budget invariant across UTF-8, control escapes, anchors and templates', ()
     }
   }
 })
+
+test('repeated budgeting of one oversized source is byte-identical', () => {
+  // The indexing table is memoized per message object, so a second call must
+  // reproduce the first result exactly, including a trailing lone surrogate.
+  const text = '长文本😀'.repeat(400) + '\ud800'
+  const request = requestFor([text, '短消息'])
+  const first = check(base, request, undefined)
+  for (let round = 0; round < 5; round++) {
+    const again = check(base, request, undefined)
+    assert.equal(again.input, first.input)
+    assert.equal(again.system, first.system)
+    assert.deepEqual(again.messageSeqs, first.messageSeqs)
+    assert.deepEqual(again.stats, first.stats)
+  }
+})

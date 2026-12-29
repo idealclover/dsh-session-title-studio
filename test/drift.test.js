@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 
-import { driftScore, similarity, stripNoise, tokenize } from '../lib/drift.js'
+import { driftScore, driftScoreTokens, similarity, stripNoise, tokenize } from '../lib/drift.js'
 
 test('tokenize captures Latin words and CJK bigrams', () => {
   const tokens = tokenize('修复登录超时，OAuth timeout')
@@ -53,4 +53,23 @@ test('conversational filler alone carries no topic signal', () => {
   assert.equal(tokenize('一下').size, 0)
   assert.equal(tokenize('谢谢').size, 0)
   assert.equal(similarity(tokenize('一下'), tokenize('谢谢')), 0)
+})
+
+test('pre-tokenized scoring matches the text helper exactly', () => {
+  const pairs = [
+    ['修复登录超时，OAuth timeout', '排查登录回调 403 的问题'],
+    ['插件设置页不渲染', '插件设置页不渲染'],
+    ['React 组件拆包', '组件拆包后设置页缺样式'],
+    ['', '任意内容'],
+    ['仅基准', ''],
+    ['首先然后就是所以', '谢谢'],
+    ['😀 emoji 标题', '😀 emoji 标题'],
+  ]
+  for (const [basis, recent] of pairs) {
+    assert.equal(
+      driftScoreTokens(tokenize(basis), tokenize(recent)),
+      driftScore(basis, recent),
+      `pre-tokenized drift must match driftScore for ${JSON.stringify([basis, recent])}`,
+    )
+  }
 })
