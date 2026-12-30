@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="#compatibility"><img alt="Supports DSH 0.2 and 0.3" src="https://img.shields.io/badge/DSH-0.2%20%7C%200.3-2563eb"></a>
-  <a href="#compatibility"><img alt="Tested on DSH 0.3.0-rc.4" src="https://img.shields.io/badge/Tested-0.3.0--rc.4-brightgreen"></a>
+  <a href="#compatibility"><img alt="Supports DSH 0.2, 0.3 and 0.4" src="https://img.shields.io/badge/DSH-0.2%20%7C%200.3%20%7C%200.4-2563eb"></a>
+  <a href="#compatibility"><img alt="Tested on DSH 0.4.0-rc.1" src="https://img.shields.io/badge/Tested-0.4.0--rc.1-brightgreen"></a>
   <a href="https://www.npmjs.com/package/@idealclover/dsh-session-title-studio"><img alt="npm version" src="https://img.shields.io/npm/v/@idealclover/dsh-session-title-studio"></a>
   <a href="https://api.npmjs.org/downloads/point/last-month/@idealclover%2Fdsh-session-title-studio"><img alt="npm downloads in the last 30 days" src="https://img.shields.io/npm/dm/@idealclover/dsh-session-title-studio"></a>
   <a href="./LICENSE"><img alt="MITNC-1.0 license" src="https://img.shields.io/badge/License-MITNC--1.0-blue"></a>
@@ -80,15 +80,15 @@ The screenshots show example settings, not necessarily the defaults.
 
 ## Installation
 
-**Studio 0.10.0 supports DSH 0.2 and 0.3**, starting at `0.2.1-rc.1` and `0.3.0-rc.1` respectively. We ran regression tests for this release on `0.3.0-rc.4`.
+**Studio 0.10.1 supports DSH 0.2, 0.3 and 0.4**, starting at `0.2.1-rc.1`, `0.3.0-rc.1` and `0.4.0-rc.1` respectively. We ran regression tests for this release on `0.3.0-rc.4` and `0.4.0-rc.1`.
 
 In DSH, open **Plugins → Add plugin → Install a third-party plugin** and paste this package name:
 
 ```text
-@idealclover/dsh-session-title-studio@0.10.0
+@idealclover/dsh-session-title-studio@0.10.1
 ```
 
-If you use **Refresh titles as you chat**, turn it off before enabling **Session Title Studio**. DSH can use only one title provider at a time. If the catalog is behind, use the [GitHub package](https://github.com/idealclover/dsh-session-title-studio/releases/download/v0.10.0/dsh-session-title-studio.tgz).
+If you use **Refresh titles as you chat**, turn it off before enabling **Session Title Studio**. DSH can use only one title provider at a time. If the catalog is behind, use the [GitHub package](https://github.com/idealclover/dsh-session-title-studio/releases/download/v0.10.1/dsh-session-title-studio.tgz).
 
 Open **Settings → Title Studio** to customize it. Wondering why a particular title hasn’t changed? Type `/` in that chat and select `title` to see the result of the last check.
 

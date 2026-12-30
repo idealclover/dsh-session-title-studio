@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <a href="#compatibility"><img alt="支持 DSH 0.2 和 0.3" src="https://img.shields.io/badge/DSH-0.2%20%7C%200.3-2563eb"></a>
-  <a href="#compatibility"><img alt="实测 DSH 0.3.0-rc.4" src="https://img.shields.io/badge/Tested-0.3.0--rc.4-brightgreen"></a>
+  <a href="#compatibility"><img alt="支持 DSH 0.2、0.3 和 0.4" src="https://img.shields.io/badge/DSH-0.2%20%7C%200.3%20%7C%200.4-2563eb"></a>
+  <a href="#compatibility"><img alt="实测 DSH 0.4.0-rc.1" src="https://img.shields.io/badge/Tested-0.4.0--rc.1-brightgreen"></a>
   <a href="https://www.npmjs.com/package/@idealclover/dsh-session-title-studio"><img alt="npm 版本" src="https://img.shields.io/npm/v/@idealclover/dsh-session-title-studio"></a>
   <a href="https://api.npmjs.org/downloads/point/last-month/@idealclover%2Fdsh-session-title-studio"><img alt="npm 近 30 天下载量" src="https://img.shields.io/npm/dm/@idealclover/dsh-session-title-studio"></a>
   <a href="./LICENSE"><img alt="MITNC-1.0 许可证" src="https://img.shields.io/badge/License-MITNC--1.0-blue"></a>
@@ -82,15 +82,15 @@
 
 ## 怎么安装？
 
-**工坊 0.10.0 支持 DSH 0.2 和 0.3。** 最低版本分别为 `0.2.1-rc.1` 和 `0.3.0-rc.1`。本版已在 `0.3.0-rc.4` 上做过回归测试。
+**工坊 0.10.1 支持 DSH 0.2、0.3 和 0.4。** 各版本最低要求为 `0.2.1-rc.1`、`0.3.0-rc.1` 和 `0.4.0-rc.1`。本版已在 `0.3.0-rc.4` 和 `0.4.0-rc.1` 上做过回归测试。
 
 在 DSH 里打开 **插件 → 添加插件 → 安装第三方插件**，粘贴下面的包名并安装：
 
 ```text
-@idealclover/dsh-session-title-studio@0.10.0
+@idealclover/dsh-session-title-studio@0.10.1
 ```
 
-如果你开了官方的「随对话更新的标题」，先关掉它，再启用 **会话标题工坊**。DSH 同一时间只能用一个插件起标题。如果市场还没同步，可以直接用 [GitHub 安装包](https://github.com/idealclover/dsh-session-title-studio/releases/download/v0.10.0/dsh-session-title-studio.tgz)。
+如果你开了官方的「随对话更新的标题」，先关掉它，再启用 **会话标题工坊**。DSH 同一时间只能用一个插件起标题。如果市场还没同步，可以直接用 [GitHub 安装包](https://github.com/idealclover/dsh-session-title-studio/releases/download/v0.10.1/dsh-session-title-studio.tgz)。
 
 启用后，在 **设置 → 会话标题工坊** 里调整选项。想知道某条对话为什么没改名？在这条对话的输入框里键入 `/`，选择 `title`，就能看到上次检查的结果。
 

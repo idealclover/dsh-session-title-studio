@@ -77,7 +77,7 @@ Upgrading from the 0.4.x two-row layout: the bundle patch disables the old `sess
 
 ### Title model
 
-The settings page's **Title model** is a real picker over the current DSH global model catalog, grouped by provider. The chosen route affects **only the auxiliary title request**; the session's own model stays unchanged. Empty means "follow the session model".
+The settings page's **Title model** is a real picker over the current DSH global model catalog, grouped by provider. The chosen route affects **only the auxiliary title request**; the session's own model stays unchanged. A Studio selection takes precedence over the host title setting. With both fields empty, DSH 0.4 uses its session title auxiliary setting. This can send message excerpts to a different provider from the chat model. Earlier versions follow the session model.
 
 **Choose a separate title model for external sessions in DSH Together.** These sessions have no native DSH request route to inherit. When you send the first message in a new session, Studio generates a title from that message while the external harness works on its reply. The sidebar shows a snippet of the first prompt in the meantime.
 
@@ -92,7 +92,7 @@ provider: deepseek-account
 model: deepseek-v4-pro
 ```
 
-The title request always uses the route's **lowest reasoning effort** to control cost; a failed request keeps the previous title.
+An explicit Studio route uses the lowest reasoning effort. A failed request keeps the previous title.
 
 <a id="variables"></a>
 
@@ -228,7 +228,7 @@ Slash commands remain shortcuts using the same controller. Batches are sequentia
 
 **All-history mode** scans through read handles, then acquires exclusive write ownership for one cold conversation at a time. It appends known title/audit events, flushes and closes ownership, without creating or waking a main Agent. Empty/subagent/pinned records are excluded by default; unreadable records are listed in preview, and records owned by another process are skipped rather than force-unlocked. “All” means discoverable/readable persistence entries, not physical records with corrupt headers that the backend cannot discover. The command shortcut keeps its loaded-session scope; use Settings for all history.
 
-Cold requests use the configured title model or the conversation's last recorded route; missing both is an explicit error. Cold titles use a conservative 80-byte cap. Request audit is persisted during operation cleanup, not guaranteed durable before network dispatch or process crash.
+Cold requests use the same title settings and take the primary route from the conversation's last recorded request when needed. Cold titles use a conservative 80-byte cap. Request audit is persisted during operation cleanup, not guaranteed durable before network dispatch or process crash.
 
 <a id="sidebar-sync"></a>
 
@@ -326,7 +326,7 @@ recipe:
   model: '<model id from that provider>'
 ```
 
-Read the available model catalog or use the settings dropdown rather than inventing an id. Never put API credentials in this plugin's config. The title route does not change the main conversation model and does not automatically fall back to it on failure. Clear both fields to follow the session route again.
+Read the available model catalog or use the settings dropdown rather than inventing an id. Never put API credentials in this plugin's config. The title route does not change the main conversation model and does not automatically fall back to it on failure. Clear both fields to restore the DSH title default.
 
 <a id="troubleshooting"></a>
 

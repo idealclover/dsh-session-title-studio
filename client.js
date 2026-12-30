@@ -102,9 +102,9 @@ window.__ModuleLoader__.load({
       'hint.maxInputBytes': '标题输入预算；长对话会保留首条意图和最近内容，并安全缩短单条文本。',
       'hint.maxOutputTokens': '辅助请求的输出上限，不是标题长度。',
       'hint.timeoutMs': '辅助标题请求的端到端超时。',
-      'hint.provider': '留空则跟随会话当前路由；与 model 必须成对配置。',
-      'hint.titleModel': '只影响标题辅助请求，不改变会话模型；留空跟随当前会话路由。',
-      'hint.model': '留空则跟随会话当前路由；与 provider 必须成对配置。',
+      'hint.provider': '与 model 成对填写。留空使用 DSH 默认标题模型。',
+      'hint.titleModel': '只用于生成标题。留空时，DSH 0.4 使用标题辅助模型设置，旧版跟随会话模型。',
+      'hint.model': '与 provider 成对填写。留空使用 DSH 默认标题模型。',
       'hint.enableIdle': '一轮结束后安静一段时间再尝试刷新。',
       'hint.idleDebounceMs': '毫秒；默认 180000（3 分钟），最小 5000。',
       'hint.everyNTurns': '每 N 条新用户消息尝试一次；0 关闭。',
@@ -185,7 +185,7 @@ window.__ModuleLoader__.load({
       'maintenance.item.skipped': '跳过',
       'maintenance.item.failed': '失败',
       'maintenance.item.cancelled': '已取消',
-      'model.follow': '跟随当前会话模型',
+      'model.follow': '使用 DSH 默认标题模型',
       'model.loading': '正在读取模型列表…',
       'model.error': '无法读取模型列表，使用下方 provider/model 手动填写。',
       'model.empty': '当前没有可用模型，使用下方 provider/model 手动填写。',
@@ -270,9 +270,9 @@ window.__ModuleLoader__.load({
       'hint.maxInputBytes': 'Input budget; long conversations retain first intent and recent content, with Unicode-safe clipping.',
       'hint.maxOutputTokens': 'Output ceiling for the auxiliary request, not a title length.',
       'hint.timeoutMs': 'End-to-end deadline for the auxiliary request.',
-      'hint.provider': 'Empty follows the session route; pair with model.',
-      'hint.titleModel': 'Affects only the auxiliary title request; the session model stays unchanged. Empty follows the session route.',
-      'hint.model': 'Empty follows the session route; pair with provider.',
+      'hint.provider': 'Set together with model. Leave both empty for the DSH title default.',
+      'hint.titleModel': 'For titles only. Leave empty to use the DSH 0.4 auxiliary title setting or the session model on older hosts.',
+      'hint.model': 'Set together with provider. Leave both empty for the DSH title default.',
       'hint.enableIdle': 'Refresh once the conversation goes quiet after a turn.',
       'hint.idleDebounceMs': 'Milliseconds; default 180000, minimum 5000.',
       'hint.everyNTurns': 'Try once per N new human messages; 0 disables.',
@@ -353,7 +353,7 @@ window.__ModuleLoader__.load({
       'maintenance.item.skipped': 'Skipped',
       'maintenance.item.failed': 'Failed',
       'maintenance.item.cancelled': 'Cancelled',
-      'model.follow': 'Follow session model',
+      'model.follow': 'Use the DSH title default',
       'model.loading': 'Loading models…',
       'model.error': 'Could not load the model list; edit provider/model below.',
       'model.empty': 'No models available; edit provider/model below.',
@@ -665,6 +665,15 @@ window.__ModuleLoader__.load({
       )
     }
 
+    // DSH moved model discovery out of the session namespace. A failed
+    // catalog call must stay visible, including when the user has no access.
+    async function readModelCatalog(ctx) {
+      const models = ctx.get?.('remote:models', false) ?? ctx.get?.('remote.models', false) ?? ctx.remote?.models
+      if (typeof models?.catalog === 'function') return models.catalog()
+      if (typeof ctx.remote?.session?.modelCatalog === 'function') return ctx.remote.session.modelCatalog()
+      throw new Error('model catalog unavailable')
+    }
+
     /** Load the global model catalog once for the title model picker. */
     function useModelCatalog(ctx) {
       const [state, setState] = React.useState({
@@ -674,13 +683,7 @@ window.__ModuleLoader__.load({
       })
       React.useEffect(() => {
         let alive = true
-        const remote = ctx.remote
-        if (remote?.session?.modelCatalog === undefined) {
-          setState({ status: 'error', groups: [], error: 'model catalog unavailable' })
-          return undefined
-        }
-        remote.session
-          .modelCatalog()
+        readModelCatalog(ctx)
           .then((response) => {
             if (!alive) return
             if (!response?.ok) {
@@ -1579,6 +1582,7 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'locale', 'configForms', 'remote', 'remote.session'],
       createSessionMenuController,
+      readModelCatalog,
       apply,
     }
   },

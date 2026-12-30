@@ -60,6 +60,8 @@ test('the Studio entry loads and the Host saves a provider title on a live sessi
   const result = await command.handler({ agent: { session }, rawInput: 'refresh', signal: new AbortController().signal })
   assert.equal(result.kind, 'success', result.text)
   assert.equal(requests.length, 1)
+  assert.equal(requests[0].provider, 'test')
+  assert.equal(requests[0].model, 'fixture')
   const saved = ctx.sessionTitle.get(session)
   assert.equal(saved.title, '版本兼容性验证')
   assert.equal(saved.source.provider, 'session-title-studio')
@@ -263,4 +265,21 @@ test('Together does not supersede a concurrent manual title request', options, a
   await settle()
   assert.equal(app.requests.length, 1)
   assert.equal(app.ctx.sessionTitle.get(app.session).source.provider, 'session-title-studio')
+})
+
+test('0.4 title requests use the host auxiliary route unless Studio has its own route', options, async t => {
+  const api = await import('@deepseek-ai/dsh-session-title-llm')
+  if (!api.bindSessionTitleModel) return // The earlier host has only the primary route.
+  const { AuxiliaryModel } = await import('@deepseek-ai/dsh-auxiliary-model')
+  for (const explicit of [false, true]) {
+    const app = await setup(t, explicit ? { provider: 'test', model: 'fixture' } : {})
+    await app.ctx.plugin(AuxiliaryModel, { model: { provider: 'local', model: 'auxiliary' } })
+    await app.mount()
+    openTurn(app)
+    app.session.append('request/header', { header: { config: { provider: 'local', model: 'primary' } }, reason: 'initial' })
+    await settle()
+    assert.deepEqual(app.requests.map(request => request.model), [explicit ? 'fixture' : 'auxiliary'])
+    assert.equal(app.session.requestHeader().config.model, 'primary')
+    closeTurn(app, { native: true })
+  }
 })

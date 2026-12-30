@@ -163,3 +163,20 @@ test('client disposal cancels its request without leaving listeners alive', asyn
   await task
   assert.equal(signal.aborted, true)
 })
+
+test('model picker uses models.catalog on 0.4, with a legacy fallback only for missing APIs', async () => {
+  const groups = [{ id: 'local', models: [{ id: 'fixture' }] }]
+  const result = { ok: true, value: { groups } }
+  let legacy = 0
+  const session = { modelCatalog() { legacy++; return result } }
+  const models = { catalog() { assert.equal(this, models); return result } }
+  assert.equal(await client.readModelCatalog({
+    get: key => key === 'remote:models' ? models : undefined, remote: { session },
+  }), result)
+  const refusal = { ok: false, error: { message: 'denied' } }
+  assert.equal(await client.readModelCatalog({ remote: { models: { catalog: () => refusal }, session } }), refusal)
+  assert.equal(legacy, 0)
+  assert.equal(await client.readModelCatalog({ remote: { session } }), result)
+  assert.equal(legacy, 1)
+  await assert.rejects(client.readModelCatalog({ remote: {} }), /unavailable/)
+})
